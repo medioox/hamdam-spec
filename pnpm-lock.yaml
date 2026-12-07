@@ -41,6 +41,12 @@ importers:
       '@hamdam/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@hamdam/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@hamdam/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@hamdam/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -79,7 +85,14 @@ importers:
         specifier: ^7.2.2
         version: 7.3.2
 
-  apps/workers: {}
+  apps/workers:
+    dependencies:
+      '@hamdam/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@hamdam/logger':
+        specifier: workspace:*
+        version: link:../../packages/logger
 
   packages/config:
     dependencies:
@@ -87,9 +100,23 @@ importers:
         specifier: ^3.25.76
         version: 3.25.76
 
-  packages/contracts: {}
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      '@hamdam/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@hamdam/db':
+        specifier: workspace:*
+        version: link:../db
+      '@hamdam/logger':
+        specifier: workspace:*
+        version: link:../logger
 
   packages/db:
     dependencies:

@@ -1,0 +1,33 @@
+{
+  "external_id": "newsroom-2026-1207-002",
+  "page": "hamdam-af",
+  "type": "short",
+  "slug": "herat-rainfall-short",
+  "published_at": "2026-12-07T12:00:00+04:30",
+  "editor": { "id": "editor-zahra", "approved_at": "2026-12-07T11:10:00+04:30" },
+  "source": { "name": "Hamdam Newsroom" },
+  "content": {
+    "fa": {
+      "title": "بارش‌های تازه در هرات",
+      "caption": "بارش‌های تازه در هرات: سه نکته کوتاه درباره وضعیت آب و کشاورزی ولایت."
+    },
+    "fr": {
+      "title": "Nouvelles pluies à Hérat",
+      "caption": "Nouvelles pluies à Hérat : trois points clés sur l’eau et l’agriculture dans la province."
+    }
+  },
+  "cards": [
+    {
+      "fa": "اداره هواشناسی می‌گوید میزان بارندگی در هرات در هفته گذشته دو برابر میانگین سال‌های قبل بوده است.",
+      "fr": "Selon le service météorologique, les pluies à Hérat ont doublé la semaine dernière par rapport à la moyenne."
+    },
+    {
+      "fa": "کشاورزان امیدوارند این بارش‌ها به بهبود کشت گندم زمستانی کمک کند.",
+      "fr": "Les agriculteurs espèrent que ces pluies amélioreront la récolte de blé d’hiver."
+    },
+    {
+      "fa": "مقام‌های محلی از ساکنان مناطق نزدیک رودخانه خواسته‌اند احتیاط کنند.",
+      "fr": "Les autorités locales appellent les habitants proches des rivières à la prudence."
+    }
+  ]
+}

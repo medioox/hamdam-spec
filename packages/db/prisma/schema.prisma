@@ -6,3 +6,124 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ───────────── Part 1.1: core data model ─────────────
+
+model Country {
+  id        String   @id @default(cuid())
+  code      String   @unique // ISO 3166-1 alpha-2
+  name      String
+  timezone  String // IANA, e.g. Asia/Kabul
+  createdAt DateTime @default(now()) @map("created_at")
+  pages     Page[]
+
+  @@map("countries")
+}
+
+model Page {
+  id             String           @id @default(cuid())
+  countryId      String           @map("country_id")
+  code           String           @unique // stable reference used by the newsroom payload
+  name           String
+  languages      String[]         @default(["fa-AF", "fr"])
+  previewEnabled Boolean          @default(true) @map("preview_enabled")
+  active         Boolean          @default(true)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  country        Country          @relation(fields: [countryId], references: [id])
+  packages       ContentPackage[]
+
+  @@map("pages")
+}
+
+model NewsSource {
+  id        String   @id @default(cuid())
+  name      String
+  url       String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  packageVersions PackageVersion[]
+
+  @@unique([name])
+  @@map("news_sources")
+}
+
+/// A news package as identified by the newsroom (`external_id`). Content lives in versions.
+model ContentPackage {
+  id               String           @id @default(cuid())
+  pageId           String           @map("page_id")
+  externalId       String           @unique @map("external_id")
+  slug             String
+  type             String // single | short
+  currentVersionId String?          @unique @map("current_version_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  page             Page             @relation(fields: [pageId], references: [id])
+  versions         PackageVersion[] @relation("PackageVersions")
+  currentVersion   PackageVersion?  @relation("CurrentVersion", fields: [currentVersionId], references: [id])
+
+  @@unique([pageId, slug])
+  @@map("content_packages")
+}
+
+/// Immutable snapshot of a package's content. Never updated except `status`.
+model PackageVersion {
+  id           String          @id @default(cuid())
+  packageId    String          @map("package_id")
+  version      Int
+  status       String // see contracts/state-machine
+  contentHash  String          @map("content_hash") // sha256 of canonical approved text
+  payload      Json // full validated payload as received (text is never modified)
+  publishedAt  DateTime        @map("published_at")
+  newsSourceId String?         @map("news_source_id")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  package      ContentPackage  @relation("PackageVersions", fields: [packageId], references: [id])
+  currentOf    ContentPackage? @relation("CurrentVersion")
+  newsSource   NewsSource?     @relation(fields: [newsSourceId], references: [id])
+  cards        ContentCard[]
+  approvals    Approval[]
+
+  @@unique([packageId, version])
+  @@unique([packageId, contentHash])
+  @@index([status])
+  @@map("package_versions")
+}
+
+model ContentCard {
+  id        String         @id @default(cuid())
+  versionId String         @map("version_id")
+  position  Int
+  textFa    String         @map("text_fa")
+  textFr    String         @map("text_fr")
+  version   PackageVersion @relation(fields: [versionId], references: [id])
+
+  @@unique([versionId, position])
+  @@map("content_cards")
+}
+
+model Approval {
+  id          String         @id @default(cuid())
+  versionId   String         @map("version_id")
+  kind        String // editorial (newsroom) | publish (Telegram review)
+  editorId    String         @map("editor_id")
+  contentHash String         @map("content_hash")
+  approvedAt  DateTime       @map("approved_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  version     PackageVersion @relation(fields: [versionId], references: [id])
+
+  @@unique([versionId, kind])
+  @@map("approvals")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String // system | editor:<id> | admin | newsroom
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  data       Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

@@ -7,5 +7,10 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hamdam/contracts": "workspace:*",
+    "@hamdam/db": "workspace:*",
+    "@hamdam/logger": "workspace:*"
   }
 }

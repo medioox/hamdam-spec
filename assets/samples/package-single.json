@@ -1,0 +1,31 @@
+{
+  "external_id": "newsroom-2026-1207-001",
+  "page": "hamdam-af",
+  "type": "single",
+  "slug": "kabul-book-fair-opens",
+  "published_at": "2026-12-07T10:00:00+04:30",
+  "editor": { "id": "editor-zahra", "approved_at": "2026-12-07T09:20:00+04:30" },
+  "source": { "name": "Hamdam Newsroom", "url": "https://example.org/news/kabul-book-fair" },
+  "content": {
+    "fa": {
+      "title": "نمایشگاه کتاب کابل با حضور ۱۲۰ ناشر گشایش یافت",
+      "subtitle": "برگزارکنندگان می‌گویند امسال بخش ویژه‌ای برای کتاب‌های کودکان در نظر گرفته شده است",
+      "caption": "نمایشگاه کتاب کابل امروز با حضور ۱۲۰ ناشر داخلی و خارجی گشایش یافت. به گفته برگزارکنندگان، این نمایشگاه تا یک هفته ادامه دارد و بخش ویژه‌ای برای کتاب‌های کودکان و نوجوانان دارد."
+    },
+    "fr": {
+      "title": "Le salon du livre de Kaboul ouvre ses portes avec 120 éditeurs",
+      "subtitle": "Les organisateurs annoncent un espace dédié aux livres pour enfants",
+      "caption": "Le salon du livre de Kaboul a ouvert aujourd’hui avec 120 éditeurs. Selon les organisateurs, il durera une semaine et propose un espace dédié à la jeunesse."
+    }
+  },
+  "images": [{ "url": "http://localhost:3000/demo/samples/photo-1.jpg", "credit": "Hamdam / sample" }],
+  "facebook_text": "نمایشگاه کتاب کابل امروز با حضور ۱۲۰ ناشر گشایش یافت.",
+  "comments": {
+    "fa": [
+      "این نمایشگاه تا یک هفته ادامه دارد.",
+      "۱۲۰ ناشر داخلی و خارجی در آن شرکت کرده‌اند.",
+      "بخش ویژه‌ای برای کتاب‌های کودکان در نظر گرفته شده است."
+    ],
+    "fr": ["Le salon dure une semaine et accueille 120 éditeurs."]
+  }
+}

@@ -5,15 +5,20 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { HealthController } from './health/health.controller';
 import { InfraModule } from './infra.module';
+import { DomainErrorFilter } from './common/domain-error.filter';
+import { PackagesModule } from './packages/packages.module';
 
 @Module({})
 export class AppModule implements NestModule {
   static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      imports: [InfraModule.forRoot(config)],
+      imports: [InfraModule.forRoot(config), PackagesModule],
       controllers: [HealthController],
-      providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
+      providers: [
+        { provide: APP_FILTER, useClass: AllExceptionsFilter },
+        { provide: APP_FILTER, useClass: DomainErrorFilter },
+      ],
     };
   }
 
