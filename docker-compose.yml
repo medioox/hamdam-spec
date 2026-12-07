@@ -1,0 +1,69 @@
+# Local development stack: docker compose up --build
+name: hamdam
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: hamdam
+      POSTGRES_PASSWORD: hamdam
+      POSTGRES_DB: hamdam
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ['5432:5432']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hamdam']
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes: [redisdata:/data]
+    ports: ['6379:6379']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build: { context: ., dockerfile: infra/docker/Dockerfile, target: build }
+    env_file: .env
+    environment: &svc-env
+      DATABASE_URL: postgresql://hamdam:hamdam@postgres:5432/hamdam
+      REDIS_URL: redis://redis:6379
+      STORAGE_LOCAL_DIR: /data/storage
+    command: ['pnpm', '--filter', '@hamdam/db', 'exec', 'prisma', 'migrate', 'deploy']
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api:
+    build: { context: ., dockerfile: infra/docker/Dockerfile, target: api }
+    env_file: .env
+    environment: *svc-env
+    ports: ['3000:3000']
+    volumes: [storage:/data/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      retries: 5
+
+  workers:
+    build: { context: ., dockerfile: infra/docker/Dockerfile, target: workers }
+    env_file: .env
+    environment: *svc-env
+    volumes: [storage:/data/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:

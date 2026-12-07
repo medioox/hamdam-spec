@@ -1,0 +1,26 @@
+# Mirror of infra/ci/gitlab-ci.yml so the pipeline also runs on GitHub (see ADR-006).
+name: ci
+on: [push, pull_request]
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: hamdam, POSTGRES_PASSWORD: hamdam, POSTGRES_DB: hamdam_test }
+        options: --health-cmd "pg_isready -U hamdam" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+    env:
+      DATABASE_URL: postgresql://hamdam:hamdam@postgres:5432/hamdam_test
+      REDIS_URL: redis://redis:6379/15
+      PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable && corepack prepare pnpm@10.28.0 --activate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint && pnpm format:check
+      - run: pnpm --filter @hamdam/db exec prisma migrate deploy
+      - run: pnpm test

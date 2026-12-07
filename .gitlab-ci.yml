@@ -1,0 +1,2 @@
+include:
+  - local: infra/ci/gitlab-ci.yml

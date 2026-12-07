@@ -1,0 +1,44 @@
+# Base pipeline (Part 0.4): lint → test → build on every commit.
+default:
+  image: mcr.microsoft.com/playwright:v1.63.0-noble
+  before_script:
+    - corepack enable && corepack prepare pnpm@10.28.0 --activate
+    - pnpm install --frozen-lockfile
+  cache:
+    key: { files: [pnpm-lock.yaml] }
+    paths: [.pnpm-store]
+
+variables:
+  npm_config_store_dir: .pnpm-store
+  POSTGRES_USER: hamdam
+  POSTGRES_PASSWORD: hamdam
+  POSTGRES_DB: hamdam_test
+  DATABASE_URL: postgresql://hamdam:hamdam@postgres:5432/hamdam_test
+  REDIS_URL: redis://redis:6379/15
+  PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
+
+stages: [lint, test, build]
+
+lint:
+  stage: lint
+  script:
+    - pnpm --filter @hamdam/db generate
+    - pnpm lint
+    - pnpm format:check
+
+test:
+  stage: test
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+    - name: redis:7-alpine
+      alias: redis
+  script:
+    - pnpm build
+    - pnpm --filter @hamdam/db exec prisma migrate deploy
+    - pnpm test
+
+build:
+  stage: build
+  script:
+    - pnpm build
