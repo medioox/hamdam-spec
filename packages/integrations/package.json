@@ -7,5 +7,13 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
+    "@hamdam/config": "workspace:*",
+    "@hamdam/logger": "workspace:*",
+    "@hamdam/contracts": "workspace:*",
+    "ioredis": "^5.11.1"
   }
 }

@@ -82,6 +82,8 @@ model PackageVersion {
   newsSource   NewsSource?     @relation(fields: [newsSourceId], references: [id])
   cards        ContentCard[]
   approvals    Approval[]
+  jobs         Job[]
+  assets       Asset[]
 
   @@unique([packageId, version])
   @@unique([packageId, contentHash])
@@ -126,4 +128,49 @@ model AuditLog {
 
   @@index([entityType, entityId])
   @@map("audit_logs")
+}
+
+// ───────────── Part 2.1: jobs & idempotency ─────────────
+
+/// One row per unit of work (package_version, step, format). `idempotency_key` == BullMQ jobId.
+model Job {
+  id             String          @id @default(cuid())
+  idempotencyKey String          @unique @map("idempotency_key")
+  versionId      String?         @map("version_id")
+  step           String
+  format         String
+  status         String // queued | running | succeeded | failed | dead
+  attempts       Int             @default(0)
+  lastError      Json?           @map("last_error")
+  result         Json?
+  queuedAt       DateTime        @default(now()) @map("queued_at")
+  startedAt      DateTime?       @map("started_at")
+  finishedAt     DateTime?       @map("finished_at")
+  version        PackageVersion? @relation(fields: [versionId], references: [id])
+
+  @@index([versionId, step])
+  @@index([status])
+  @@map("jobs")
+}
+
+// ───────────── Part 2.6: rendered files (bytes live in object storage) ─────────────
+
+model Asset {
+  id         String         @id @default(cuid())
+  versionId  String         @map("version_id")
+  kind       String // cover | single | short
+  format     String // portrait | story | square
+  index      Int
+  storageKey String         @unique @map("storage_key")
+  mimeType   String         @map("mime_type")
+  width      Int
+  height     Int
+  bytes      Int
+  sha256     String
+  textHash   String         @map("text_hash") // hash of text read back from the rendered DOM
+  createdAt  DateTime       @default(now()) @map("created_at")
+  version    PackageVersion @relation(fields: [versionId], references: [id])
+
+  @@unique([versionId, kind, format, index])
+  @@map("assets")
 }

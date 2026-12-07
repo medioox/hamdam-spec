@@ -19,7 +19,9 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "@hamdam/contracts": "workspace:*",
-    "@hamdam/core": "workspace:*"
+    "@hamdam/core": "workspace:*",
+    "@hamdam/queue": "workspace:*",
+    "@hamdam/integrations": "workspace:*"
   },
   "devDependencies": {
     "@nestjs/testing": "^11.2.12",

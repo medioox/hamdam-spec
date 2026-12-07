@@ -11,6 +11,7 @@
   "dependencies": {
     "@hamdam/contracts": "workspace:*",
     "@hamdam/db": "workspace:*",
-    "@hamdam/logger": "workspace:*"
+    "@hamdam/logger": "workspace:*",
+    "@hamdam/queue": "workspace:*"
   }
 }

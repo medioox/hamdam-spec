@@ -11,6 +11,14 @@
   },
   "dependencies": {
     "@hamdam/config": "workspace:*",
-    "@hamdam/logger": "workspace:*"
+    "@hamdam/logger": "workspace:*",
+    "@hamdam/contracts": "workspace:*",
+    "@hamdam/core": "workspace:*",
+    "@hamdam/db": "workspace:*",
+    "@hamdam/queue": "workspace:*",
+    "@hamdam/render": "workspace:*",
+    "@hamdam/integrations": "workspace:*",
+    "bullmq": "^5.34.0",
+    "ioredis": "^5.11.1"
   }
 }

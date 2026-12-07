@@ -4,6 +4,7 @@ import { AppConfig } from '@hamdam/config';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { HealthController } from './health/health.controller';
+import { FilesController } from './files/files.controller';
 import { InfraModule } from './infra.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
 import { PackagesModule } from './packages/packages.module';
@@ -14,7 +15,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       imports: [InfraModule.forRoot(config), PackagesModule],
-      controllers: [HealthController],
+      controllers: [HealthController, FilesController],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
         { provide: APP_FILTER, useClass: DomainErrorFilter },
