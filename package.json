@@ -14,7 +14,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "demo": "pnpm build && node scripts/demo.mjs",
-    "demo:start": "node scripts/demo.mjs"
+    "demo:start": "node scripts/demo.mjs",
+    "setup": "pnpm install && pnpm setup:browser && pnpm build && pnpm db:migrate",
+    "setup:browser": "pnpm --filter @hamdam/render exec playwright-core install chromium",
+    "deps:up": "docker compose up -d postgres redis",
+    "deps:down": "docker compose down",
+    "db:migrate": "node scripts/db.mjs all",
+    "cli": "node scripts/hamdam.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

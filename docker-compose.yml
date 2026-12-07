@@ -7,7 +7,9 @@ services:
       POSTGRES_USER: hamdam
       POSTGRES_PASSWORD: hamdam
       POSTGRES_DB: hamdam
-    volumes: [pgdata:/var/lib/postgresql/data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
     ports: ['5432:5432']
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U hamdam']

@@ -6,8 +6,10 @@
 
 ## 🎬 دمو در یک دستور
 
+> 👩‍💻 **برای تست توسط برنامه‌نویس:** همه‌چیز در [`TESTING.md`](TESTING.md) است (راه‌اندازی، چک‌لیست سناریوها، CLI، تست‌های خودکار، رفع اشکال).
+
 ```bash
-pnpm install && cp .env.example .env && pnpm demo   # سپس http://localhost:3000/demo
+cp .env.example .env && pnpm deps:up && pnpm setup && pnpm demo   # سپس http://localhost:3000/demo
 ```
 
 ارسال بسته ← رندر کارت‌ها ← پیش‌نمایش و تأیید در Telegram ← انتشار در Instagram (Telegram و Meta شبیه‌سازی‌شده؛ بقیه کد واقعی است).
