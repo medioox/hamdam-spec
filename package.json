@@ -12,7 +12,9 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "demo": "pnpm build && node scripts/demo.mjs",
+    "demo:start": "node scripts/demo.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

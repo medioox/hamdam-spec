@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>همدم — دموی MVP</title>
+    <style>
+      @font-face {
+        font-family: Vazirmatn;
+        font-weight: 400;
+        src: url(/demo/fonts/Vazirmatn-Regular.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: Vazirmatn;
+        font-weight: 500;
+        src: url(/demo/fonts/Vazirmatn-Medium.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: Vazirmatn;
+        font-weight: 700;
+        src: url(/demo/fonts/Vazirmatn-Bold.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: Vazirmatn;
+        font-weight: 800;
+        src: url(/demo/fonts/Vazirmatn-ExtraBold.woff2) format('woff2');
+      }
+      :root {
+        --red: #d7192a;
+        --ink: #14161d;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --bg: #f4f5f7;
+        --ok: #0f9d58;
+        --warn: #d97706;
+        --bad: #dc2626;
+        --tg: #2aabee;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Vazirmatn, system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 14px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 24px;
+        background: var(--ink);
+        color: #fff;
+      }
+      .logo {
+        background: var(--red);
+        border-radius: 10px;
+        padding: 4px 14px;
+        font-weight: 800;
+        font-size: 20px;
+      }
+      header h1 {
+        font-size: 17px;
+        margin: 0;
+        font-weight: 700;
+      }
+      header .sub {
+        color: #aab;
+        font-size: 13px;
+      }
+      header .sp {
+        flex: 1;
+      }
+      header button {
+        background: transparent;
+        color: #ccd;
+        border: 1px solid #445;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .flow {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 10px 24px;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        font-size: 12.5px;
+        color: var(--muted);
+        flex-wrap: wrap;
+      }
+      .flow b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .flow i {
+        font-style: normal;
+        color: #c0c4cc;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(380px, 1.15fr) minmax(360px, 1fr) minmax(360px, 1fr);
+        gap: 20px;
+        padding: 20px 24px;
+        align-items: start;
+      }
+      .col h2 {
+        font-size: 15px;
+        margin: 0 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .col h2 small {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+      .btns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .btn {
+        font: inherit;
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 10px;
+        padding: 9px 10px;
+        cursor: pointer;
+        text-align: right;
+        line-height: 1.5;
+      }
+      .btn:hover {
+        border-color: #bbb;
+        background: #fafafa;
+      }
+      .btn.primary {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+      .btn.primary:hover {
+        background: #2a2d38;
+      }
+      .btn small {
+        display: block;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .btn.primary small {
+        color: #aab;
+      }
+      .btn.danger {
+        border-color: #f3c2c2;
+      }
+      .resp {
+        margin-top: 10px;
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        direction: ltr;
+        text-align: left;
+        background: #0f1115;
+        color: #d6e2ff;
+        border-radius: 10px;
+        padding: 10px;
+        max-height: 180px;
+        overflow: auto;
+        white-space: pre-wrap;
+        display: none;
+      }
+      .resp .st {
+        font-weight: 700;
+      }
+      .pkg {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #fff;
+      }
+      .pkg .t {
+        font-weight: 700;
+        font-size: 14.5px;
+        line-height: 1.6;
+      }
+      .pkg .fr {
+        direction: ltr;
+        text-align: left;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .meta {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+        font-size: 11.5px;
+      }
+      .chip {
+        border-radius: 999px;
+        padding: 2px 9px;
+        background: #eef0f3;
+        color: #374151;
+        white-space: nowrap;
+      }
+      .chip.ok {
+        background: #e6f6ee;
+        color: var(--ok);
+      }
+      .chip.warn {
+        background: #fff4e0;
+        color: var(--warn);
+      }
+      .chip.bad {
+        background: #fde8e8;
+        color: var(--bad);
+      }
+      .chip.run {
+        background: #e8f1fe;
+        color: #1d4ed8;
+      }
+      .steps {
+        display: flex;
+        gap: 3px;
+        margin: 8px 0;
+      }
+      .steps span {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+        background: #e5e7eb;
+        position: relative;
+      }
+      .steps span.done {
+        background: var(--ok);
+      }
+      .steps span.cur {
+        background: #3b82f6;
+        animation: pulse 1s infinite alternate;
+      }
+      .steps span.fail {
+        background: var(--bad);
+      }
+      @keyframes pulse {
+        from {
+          opacity: 0.5;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .steplabels {
+        display: flex;
+        gap: 3px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .steplabels span {
+        flex: 1;
+        text-align: center;
+      }
+      .thumbs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .thumbs img {
+        height: 84px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        cursor: zoom-in;
+      }
+      details {
+        margin-top: 6px;
+        font-size: 12px;
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+        margin-top: 6px;
+      }
+      td {
+        border-bottom: 1px solid #f0f0f0;
+        padding: 3px 4px;
+        vertical-align: top;
+      }
+      td.k {
+        direction: ltr;
+        text-align: left;
+        font-family: ui-monospace, monospace;
+        color: #555;
+      }
+      .faults {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .faults .btn {
+        flex: 1;
+        min-width: 120px;
+        font-size: 12.5px;
+      }
+      /* phones */
+      .phone {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+        height: calc(100vh - 160px);
+        min-height: 560px;
+        display: flex;
+        flex-direction: column;
+      }
+      .tg-head {
+        background: #517da2;
+        color: #fff;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .tg-ava {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--red);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+      }
+      .tg-head b {
+        display: block;
+      }
+      .tg-head small {
+        opacity: 0.8;
+      }
+      .tg-body {
+        flex: 1;
+        overflow: auto;
+        padding: 14px;
+        background: #cfdfe9 linear-gradient(135deg, #d6e6c7 0%, #b6d1d8 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .msg {
+        max-width: 88%;
+        background: #fff;
+        border-radius: 14px;
+        padding: 8px 10px;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+        white-space: pre-wrap;
+        line-height: 1.7;
+        align-self: flex-start;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: #effdde;
+      }
+      .msg .reply {
+        border-right: 3px solid var(--tg);
+        padding-right: 6px;
+        color: var(--tg);
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+      .album {
+        display: grid;
+        gap: 2px;
+        border-radius: 12px;
+        overflow: hidden;
+        margin: -4px -6px 6px;
+      }
+      .album img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        cursor: zoom-in;
+        background: #ddd;
+      }
+      .album.n1 {
+        grid-template-columns: 1fr;
+      }
+      .album.n2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .album.n3,
+      .album.n4,
+      .album.n5,
+      .album.n6 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+      .album.n1 img {
+        max-height: none;
+        object-fit: contain;
+        background: #111;
+      }
+      .album:not(.n1) img {
+        aspect-ratio: 1;
+      }
+      .caption {
+        direction: auto;
+        unicode-bidi: plaintext;
+        font-size: 13px;
+      }
+      .kb {
+        display: grid;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .kb .row {
+        display: flex;
+        gap: 4px;
+      }
+      .kb button {
+        flex: 1;
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        border-radius: 8px;
+        padding: 7px;
+        background: rgba(81, 125, 162, 0.12);
+        color: #2b5278;
+        cursor: pointer;
+      }
+      .kb button:hover {
+        background: rgba(81, 125, 162, 0.22);
+      }
+      .time {
+        font-size: 10.5px;
+        color: #8a9;
+        text-align: left;
+        direction: ltr;
+      }
+      .replybox {
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        background: #fff;
+        border-top: 1px solid var(--line);
+      }
+      .replybox input {
+        flex: 1;
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 8px 12px;
+      }
+      .replybox button {
+        font: inherit;
+        border: 0;
+        background: var(--tg);
+        color: #fff;
+        border-radius: 18px;
+        padding: 0 14px;
+        cursor: pointer;
+      }
+      .empty {
+        margin: auto;
+        color: #567;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.9;
+        background: rgba(255, 255, 255, 0.6);
+        padding: 12px 16px;
+        border-radius: 12px;
+      }
+      /* instagram */
+      .ig-top {
+        padding: 14px 16px 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ig-name {
+        font-weight: 700;
+        direction: ltr;
+        text-align: left;
+        font-family: system-ui, sans-serif;
+      }
+      .ig-prof {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: 10px;
+        direction: ltr;
+      }
+      .ig-ava {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        padding: 3px;
+        background: conic-gradient(#feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+      }
+      .ig-ava div {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--red);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 20px;
+        border: 3px solid #fff;
+      }
+      .ig-stats {
+        display: flex;
+        gap: 18px;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      .ig-stats b {
+        display: block;
+        font-size: 16px;
+      }
+      .ig-bio {
+        font-size: 12.5px;
+        margin: 8px 0 6px;
+        color: #333;
+      }
+      .ig-grid {
+        direction: ltr;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+        overflow: auto;
+        align-content: start;
+        flex: 1;
+      }
+      .ig-grid div {
+        position: relative;
+        aspect-ratio: 3/4;
+        overflow: hidden;
+        cursor: pointer;
+        background: #eee;
+      }
+      .ig-grid img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .ig-grid .multi {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        color: #fff;
+        font-size: 14px;
+        text-shadow: 0 0 3px #000;
+      }
+      .ig-grid .new {
+        outline: 3px solid var(--red);
+        outline-offset: -3px;
+      }
+      .ig-post {
+        flex: 1;
+        overflow: auto;
+        display: none;
+      }
+      .ig-post .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ig-post .bar button {
+        font: inherit;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        font-size: 18px;
+      }
+      .carousel {
+        position: relative;
+        background: #000;
+      }
+      .carousel img {
+        width: 100%;
+        display: block;
+      }
+      .carousel .nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.85);
+        border: 0;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+      }
+      .carousel .prev {
+        right: 8px;
+      }
+      .carousel .next {
+        left: 8px;
+      }
+      .dots {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        padding: 8px;
+      }
+      .dots i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ccc;
+      }
+      .dots i.on {
+        background: #3897f0;
+      }
+      .ig-caption {
+        padding: 4px 14px 14px;
+        white-space: pre-wrap;
+        line-height: 1.8;
+        font-size: 13px;
+        unicode-bidi: plaintext;
+      }
+      .ig-caption a {
+        direction: ltr;
+        display: block;
+        font-size: 11px;
+        color: #3897f0;
+        margin-top: 8px;
+        word-break: break-all;
+      }
+      .ig-empty {
+        grid-column: 1/-1;
+        color: var(--muted);
+        text-align: center;
+        padding: 50px 10px;
+        line-height: 2;
+        aspect-ratio: auto !important;
+        cursor: default !important;
+        background: none !important;
+      }
+      .toast {
+        position: fixed;
+        bottom: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #222;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 10px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+        z-index: 20;
+      }
+      .toast.on {
+        opacity: 0.95;
+      }
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        display: none;
+        place-items: center;
+        z-index: 30;
+        cursor: zoom-out;
+      }
+      .lightbox img {
+        max-width: 92vw;
+        max-height: 92vh;
+        border-radius: 8px;
+      }
+      .lightbox .cap {
+        position: absolute;
+        bottom: 14px;
+        color: #ccc;
+        font-size: 12px;
+        direction: ltr;
+      }
+      @media (max-width: 1200px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        .phone {
+          height: 640px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo">همدم</span>
+      <div>
+        <h1>دموی MVP — از بسته خبری تا پست اینستاگرام</h1>
+        <div class="sub">کد واقعی API و Workerها · Telegram و Instagram شبیه‌سازی‌شده</div>
+      </div>
+      <span class="sp"></span>
+      <button onclick="resetDemo()">↺ شروع دوباره دمو</button>
+    </header>
+    <div class="flow">
+      <b>۱. سیستم سردبیری</b><i>←</i> امضای HMAC <i>←</i> اعتبارسنجی <i>←</i> نسخه‌بندی و hash
+      <i>←</i> <b>۲. رندر Playwright</b> (کاور ۱۰۸۰×۱۳۵۰، استوری ۱۰۸۰×۱۹۲۰، مربع ۱۰۸۰×۱۰۸۰) <i>←</i>
+      <b>۳. پیش‌نمایش در Telegram</b> <i>←</i> تأیید سردبیر <i>←</i>
+      <b>۴. انتشار در Instagram</b> (idempotent)
+    </div>
+    <main>
+      <section class="col">
+        <h2>🗞 سیستم سردبیری <small>بسته را مثل سیستم واقعی امضا و ارسال می‌کند</small></h2>
+        <div class="card">
+          <div class="btns">
+            <button class="btn primary" onclick="send('short', 'fresh')">
+              ارسال خبر کوتاه<small>۳ کارت · استوری + مربع · کاروسل</small>
+            </button>
+            <button class="btn primary" onclick="send('single', 'fresh')">
+              ارسال خبر تکی<small>کاور + استوری · فقط PNG</small>
+            </button>
+            <button class="btn" onclick="send(null, 'same')">
+              ارسال دوباره همان بسته<small>idempotency: بسته دوم ساخته نمی‌شود</small>
+            </button>
+            <button class="btn" onclick="send(null, 'edit')">
+              ارسال نسخه ویرایش‌شده<small>نسخه جدید؛ نسخه قبلی حفظ می‌شود</small>
+            </button>
+            <button class="btn danger" onclick="send('short', 'invalid')">
+              ارسال بسته نامعتبر<small>فرانسوی خالی + کارت بیش از حد مجاز</small>
+            </button>
+            <button class="btn danger" onclick="sendUnsigned()">
+              ارسال بدون امضا<small>باید با ۴۰۱ رد شود</small>
+            </button>
+          </div>
+          <div class="resp" id="resp"></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size: 13.5px">
+            🧪 شبیه‌سازی خطای Meta <small>روی تلاش بعدی انتشار اعمال می‌شود</small>
+          </h2>
+          <div class="faults">
+            <button class="btn" onclick="fault('http500')">
+              خطای ۵۰۰<small>موقت → تلاش مجدد نمایی</small>
+            </button>
+            <button class="btn" onclick="fault('token_expired')">
+              توکن منقضی<small>دائمی → توقف + اعلام</small>
+            </button>
+            <button class="btn" onclick="fault('crash_after_publish')">
+              کرش بعد از publish<small>بدون پست تکراری</small>
+            </button>
+            <button
+              class="btn"
+              onclick="post('/demo/reconnect').then(() => toast('حساب دوباره متصل شد'))"
+            >
+              اتصال دوباره حساب<small>بعد از توکن منقضی</small>
+            </button>
+          </div>
+          <div id="faults" class="meta"></div>
+        </div>
+        <h2>⚙️ خط تولید <small>وضعیت نسخه‌ها، Jobها و فایل‌ها</small></h2>
+        <div id="packages"></div>
+      </section>
+
+      <section class="col">
+        <h2>✈️ Telegram <small>چت بررسی سردبیر</small></h2>
+        <div class="phone">
+          <div class="tg-head">
+            <div class="tg-ava">ه</div>
+            <div><b>همدم — بررسی سردبیر</b><small>ربات همدم · سردبیر</small></div>
+          </div>
+          <div class="tg-body" id="chat"></div>
+          <div class="replybox" id="replybox" style="display: none">
+            <input id="replytext" placeholder="نظر خود را بنویسید…" /><button onclick="sendReply()">
+              ارسال
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="col">
+        <h2>📷 Instagram <small>پیج تست</small></h2>
+        <div class="phone">
+          <div class="ig-top">
+            <div class="ig-name" id="ig-name">hamdam.af</div>
+            <div class="ig-prof">
+              <div class="ig-ava"><div>همدم</div></div>
+              <div class="ig-stats">
+                <div><b id="ig-count">0</b>posts</div>
+                <div><b>12.4k</b>followers</div>
+                <div><b>3</b>following</div>
+              </div>
+            </div>
+            <div class="ig-bio">همدم · خبرهای کوتاه و روشن به دری و فرانسوی</div>
+          </div>
+          <div class="ig-grid" id="grid"></div>
+          <div class="ig-post" id="post"></div>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast"></div>
+    <div class="lightbox" id="lb" onclick="this.style.display = 'none'">
+      <img id="lbimg" />
+      <div class="cap" id="lbcap"></div>
+    </div>
+
+    <script>
+      const STEPS = [
+        'validated',
+        'rendering',
+        'rendered',
+        'pending_review',
+        'approved',
+        'publishing',
+        'published',
+      ];
+      const FA = {
+        validated: 'اعتبارسنجی‌شده',
+        rendering: 'در حال رندر',
+        rendered: 'رندرشده',
+        pending_review: 'در انتظار بررسی',
+        approved: 'تأییدشده',
+        publishing: 'در حال انتشار',
+        published: 'منتشرشده',
+        rejected: 'ردشده',
+        held: 'نگه‌داشته',
+        failed: 'خطا',
+        superseded: 'جایگزین‌شده',
+      };
+      const STEPFA = ['اعتبار', 'رندر', 'رندرشده', 'بررسی', 'تأیید', 'انتشار', 'منتشر'];
+      let state = null,
+        openPost = null,
+        lastFeedIds = new Set(),
+        firstLoad = true,
+        replyTo = null,
+        lastAnswer = null;
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s ?? '').replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      async function post(url, body) {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body || {}),
+        });
+        return r.json();
+      }
+      function toast(t) {
+        const e = $('toast');
+        e.textContent = t;
+        e.classList.add('on');
+        clearTimeout(e._t);
+        e._t = setTimeout(() => e.classList.remove('on'), 2600);
+      }
+      function zoom(src, cap) {
+        $('lbimg').src = src;
+        $('lbcap').textContent = cap || '';
+        $('lb').style.display = 'grid';
+      }
+      function showResp(status, body, label) {
+        const e = $('resp');
+        e.style.display = 'block';
+        const color = status < 300 ? '#7ee2a8' : status < 500 ? '#ffb4b4' : '#ff8080';
+        e.innerHTML = `<span class="st" style="color:${color}">${esc(label)} → HTTP ${status}</span>\n${esc(JSON.stringify(body, null, 2))}`;
+      }
+      async function send(sample, mode) {
+        const r = await post('/demo/send', { sample: sample || 'short', mode });
+        const label = {
+          fresh: 'POST /packages',
+          same: 'POST /packages (همان بسته)',
+          edit: 'POST /packages (ویرایش)',
+          invalid: 'POST /packages (نامعتبر)',
+        }[mode];
+        showResp(r.status, r.body, label);
+        if (r.status === 200) toast('تکراری: همان نسخه برگشت، بسته دوم ساخته نشد');
+        refresh();
+      }
+      async function sendUnsigned() {
+        const r = await fetch('/packages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: '{"external_id":"x"}',
+        });
+        showResp(r.status, await r.json(), 'POST /packages بدون امضا');
+      }
+      async function fault(kind) {
+        await post('/demo/fault', { kind });
+        toast('خطا در صف قرار گرفت؛ روی «تأیید انتشار» بزنید');
+        refresh();
+      }
+      async function press(mid, data) {
+        const r = await post('/demo/telegram/press', { message_id: mid, data });
+        toast(r.message || '');
+        refresh();
+      }
+      async function sendReply() {
+        const t = $('replytext').value.trim();
+        if (!t || !replyTo) return;
+        await post('/demo/telegram/reply', { reply_to: replyTo, text: t });
+        $('replytext').value = '';
+        refresh();
+      }
+      async function resetDemo() {
+        if (!confirm('همه بسته‌ها، چت و پست‌های دمو پاک شوند؟')) return;
+        await post('/demo/reset');
+        $('resp').style.display = 'none';
+        openPost = null;
+        lastFeedIds = new Set();
+        refresh();
+      }
+
+      function chipClass(s) {
+        return s === 'published'
+          ? 'ok'
+          : ['failed', 'rejected'].includes(s)
+            ? 'bad'
+            : ['held', 'superseded'].includes(s)
+              ? 'warn'
+              : 'run';
+      }
+      function renderPackages() {
+        const el = $('packages');
+        if (!state.packages.length) {
+          el.innerHTML =
+            '<div class="card" style="color:var(--muted)">هنوز بسته‌ای نیامده. از دکمه‌های بالا یک خبر بفرستید.</div>';
+          return;
+        }
+        el.innerHTML = state.packages
+          .map((p) => {
+            const idx = STEPS.indexOf(p.status);
+            const failed = ['failed', 'rejected', 'superseded'].includes(p.status);
+            const steps = STEPS.map((s, i) => {
+              let c = '';
+              if (idx > i || p.status === 'published') c = 'done';
+              else if (idx === i) c = 'cur';
+              if (
+                failed &&
+                i ===
+                  Math.max(
+                    ...p.jobs
+                      .filter((j) => j.status !== 'succeeded')
+                      .map((j) => ({ content: 1, render: 1, notify: 3, publish: 5 })[j.step] ?? 0),
+                    0,
+                  )
+              )
+                c = 'fail';
+              return `<span class="${c}"></span>`;
+            }).join('');
+            const thumbs = p.assets
+              .map(
+                (a) =>
+                  `<img src="${a.url}" title="${a.kind} ${a.format} ${a.width}×${a.height}" onclick="zoom('${a.url}','${a.kind} · ${a.format} · ${a.width}×${a.height} · sha256 ${a.sha256.slice(0, 12)}')">`,
+              )
+              .join('');
+            const jobs = p.jobs
+              .map(
+                (j) =>
+                  `<tr><td class="k">${esc(j.key.split('.').slice(1).join('.'))}</td><td><span class="chip ${j.status === 'succeeded' ? 'ok' : j.status === 'dead' ? 'bad' : j.status === 'failed' ? 'warn' : 'run'}">${j.status}</span> ×${j.attempts}${j.error ? ` <span style="color:var(--bad)">${esc(j.error.code)}</span>` : ''}</td></tr>`,
+              )
+              .join('');
+            const pub = p.publication
+              ? `<tr><td class="k">publication</td><td>${esc(p.publication.status)}${p.publication.postId ? ` · post_id <span style="direction:ltr">${esc(p.publication.postId)}</span>` : ''}</td></tr>` +
+                p.publication.attempts
+                  .map(
+                    (a) =>
+                      `<tr><td class="k">↳ ${esc(a.step)}</td><td><span class="chip ${a.outcome === 'ok' ? 'ok' : a.outcome === 'permanent_error' ? 'bad' : 'warn'}">${esc(a.outcome)}</span> ${a.httpStatus ? `HTTP ${a.httpStatus}` : ''} ${a.errorCode ? `code ${a.errorCode}` : ''}</td></tr>`,
+                  )
+                  .join('')
+              : '';
+            const reviews = p.reviews
+              .map(
+                (r) =>
+                  `<tr><td class="k">review</td><td>${esc(r.action)} ${r.accepted ? '✓' : '(بی‌اثر)'} ${r.note ? '«' + esc(r.note) + '»' : ''}</td></tr>`,
+              )
+              .join('');
+            return `<div class="pkg">
+      <div class="t">${esc(p.title)}</div><div class="fr">${esc(p.titleFr)}</div>
+      <div class="meta"><span class="chip ${chipClass(p.status)}">${FA[p.status] || p.status}</span><span class="chip">${p.type === 'short' ? 'خبر کوتاه' : 'خبر تکی'}</span><span class="chip">نسخه ${p.version}</span><span class="chip" style="direction:ltr">hash ${p.contentHash.slice(0, 10)}</span>${p.publication?.permalink ? `<a class="chip ok" href="${p.publication.permalink}" onclick="event.preventDefault();showPost('${p.publication.postId}')">مشاهده پست ↗</a>` : ''}</div>
+      <div class="steps">${steps}</div><div class="steplabels">${STEPFA.map((s) => `<span>${s}</span>`).join('')}</div>
+      <div class="thumbs">${thumbs}</div>
+      <details><summary>Jobها، تلاش‌های انتشار و بررسی (${p.jobs.length})</summary><table>${jobs}${pub}${reviews}</table></details>
+    </div>`;
+          })
+          .join('');
+      }
+
+      function renderChat() {
+        const el = $('chat');
+        const msgs = state.telegram.chat;
+        const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+        if (!msgs.length) {
+          el.innerHTML =
+            '<div class="empty">پیش‌نمایش‌ها اینجا می‌آیند.<br>بعد از رندر، ربات تصاویر، کپشن کامل<br>و دکمه‌های تأیید را می‌فرستد.</div>';
+          $('replybox').style.display = 'none';
+          return;
+        }
+        const groups = [];
+        for (const m of msgs) {
+          const g = groups[groups.length - 1];
+          if (m.media_group_id && g && g.group === m.media_group_id) g.items.push(m);
+          else groups.push({ group: m.media_group_id, items: [m] });
+        }
+        let pendingPrompt = null;
+        el.innerHTML = groups
+          .map((g) => {
+            const m = g.items[0];
+            const time = new Date(m.date).toLocaleTimeString('fa-AF', {
+              hour: '2-digit',
+              minute: '2-digit',
+            });
+            if (m.kind === 'photo') {
+              const n = Math.min(g.items.length, 6);
+              const cap = g.items.find((x) => x.text)?.text;
+              return `<div class="msg"><div class="album n${n}">${g.items.map((x) => `<img src="${x.photoUrl}" onclick="zoom('${x.photoUrl}')">`).join('')}</div>${cap ? `<div class="caption">${esc(cap)}</div>` : `<div class="caption" style="color:#8a9">${g.items.length} تصویر استوری</div>`}<div class="time">${time}</div></div>`;
+            }
+            if (m.force_reply) pendingPrompt = m.message_id;
+            const replied = m.reply_to ? msgs.find((x) => x.message_id === m.reply_to) : null;
+            const kb = (m.keyboard || [])
+              .map(
+                (row) =>
+                  `<div class="row">${row.map((b) => `<button onclick="press(${m.message_id},'${b.callback_data}')">${esc(b.text)}</button>`).join('')}</div>`,
+              )
+              .join('');
+            return `<div class="msg ${m.from === 'user' ? 'user' : ''}">${replied ? `<div class="reply">${esc((replied.text || 'تصویر').split('\n')[0].slice(0, 60))}</div>` : ''}<div class="caption">${esc(m.text)}</div>${kb ? `<div class="kb">${kb}</div>` : ''}<div class="time">${time}</div></div>`;
+          })
+          .join('');
+        const answered = msgs.some((x) => x.reply_to === pendingPrompt && x.from === 'user');
+        replyTo = pendingPrompt && !answered ? pendingPrompt : null;
+        $('replybox').style.display = replyTo ? 'flex' : 'none';
+        if (atBottom || firstLoad) el.scrollTop = el.scrollHeight;
+      }
+
+      function renderInstagram() {
+        const feed = state.instagram.feed;
+        $('ig-count').textContent = feed.length;
+        if (state.instagram.account)
+          $('ig-name').textContent =
+            state.instagram.account.username +
+            (state.instagram.account.status !== 'active'
+              ? '  ⚠️ ' + state.instagram.account.status
+              : '');
+        const grid = $('grid');
+        grid.innerHTML = feed.length
+          ? feed
+              .map(
+                (p) =>
+                  `<div onclick="showPost('${p.id}')" class="${!firstLoad && !lastFeedIds.has(p.id) ? 'new' : ''}"><img src="${p.images[0]}">${p.images.length > 1 ? '<span class="multi">❐</span>' : ''}</div>`,
+              )
+              .join('')
+          : '<div class="ig-empty">هنوز پستی منتشر نشده.<br>بعد از «تأیید انتشار» در تلگرام<br>پست اینجا ظاهر می‌شود.</div>';
+        const newOnes = feed.filter((p) => !lastFeedIds.has(p.id));
+        if (!firstLoad && newOnes.length) toast('📣 پست جدید در اینستاگرام منتشر شد');
+        lastFeedIds = new Set(feed.map((p) => p.id));
+        if (openPost) drawPost();
+      }
+      let slide = 0;
+      function showPost(id) {
+        openPost = id;
+        slide = 0;
+        drawPost();
+      }
+      function drawPost() {
+        const p = state.instagram.feed.find((x) => x.id === openPost);
+        if (!p) {
+          openPost = null;
+          $('post').style.display = 'none';
+          $('grid').style.display = 'grid';
+          return;
+        }
+        $('grid').style.display = 'none';
+        const el = $('post');
+        el.style.display = 'block';
+        slide = Math.min(slide, p.images.length - 1);
+        el.innerHTML = `<div class="bar"><button onclick="closePost()">→</button><b style="direction:ltr">${esc(state.instagram.account?.username || '')}</b></div>
+   <div class="carousel"><img src="${p.images[slide]}" onclick="zoom('${p.images[slide]}')">${p.images.length > 1 ? `<button class="nav prev" onclick="slide=Math.max(0,slide-1);drawPost()">›</button><button class="nav next" onclick="slide=Math.min(${p.images.length - 1},slide+1);drawPost()">‹</button>` : ''}</div>
+   ${p.images.length > 1 ? `<div class="dots">${p.images.map((_, i) => `<i class="${i === slide ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+   <div class="ig-caption"><b style="direction:ltr;display:inline-block">${esc(state.instagram.account?.username || '')}</b> ${esc(p.caption)}<a href="${p.permalink}" onclick="event.preventDefault()">post_id ${esc(p.id)} · ${esc(p.permalink)}</a></div>`;
+      }
+      function closePost() {
+        openPost = null;
+        $('post').style.display = 'none';
+        $('grid').style.display = 'grid';
+      }
+
+      async function refresh() {
+        try {
+          state = await (await fetch('/demo/state')).json();
+        } catch {
+          return;
+        }
+        renderPackages();
+        renderChat();
+        renderInstagram();
+        $('faults').innerHTML = state.faults.length
+          ? 'خطاهای در صف: ' +
+            state.faults.map((f) => `<span class="chip warn">${f}</span>`).join(' ')
+          : '';
+        firstLoad = false;
+      }
+      (async () => {
+        await post('/demo/setup');
+        const m = location.hash.match(/post=([^&]+)/);
+        await refresh();
+        if (m) showPost(decodeURIComponent(m[1]));
+        setInterval(refresh, 1200);
+      })();
+    </script>
+  </body>
+</html>

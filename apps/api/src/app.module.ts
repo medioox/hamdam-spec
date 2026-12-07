@@ -7,6 +7,7 @@ import { HealthController } from './health/health.controller';
 import { FilesController } from './files/files.controller';
 import { TelegramController } from './telegram/telegram.controller';
 import { SocialAccountsController } from './social-accounts/social-accounts.controller';
+import { DemoController } from './demo/demo.controller';
 import { InfraModule } from './infra.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
 import { PackagesModule } from './packages/packages.module';
@@ -22,6 +23,7 @@ export class AppModule implements NestModule {
         FilesController,
         TelegramController,
         SocialAccountsController,
+        ...(config.DEMO_MODE ? [DemoController] : []),
       ],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

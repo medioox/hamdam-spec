@@ -2,7 +2,26 @@
 
 پلتفرم تبدیل بسته‌های خبری تأییدشده به پست‌های اینستاگرام — با پیش‌نمایش و تأیید سردبیر در Telegram.
 
-سند فنی: [`docs/spec.md`](docs/spec.md) · تصمیم‌های معماری: [`docs/adr/`](docs/adr/)
+سند فنی: [`docs/spec.md`](docs/spec.md) · تصمیم‌های معماری: [`docs/adr/`](docs/adr/) · دمو: [`docs/demo.md`](docs/demo.md) · گزارش تست MVP: [`docs/mvp-e2e.md`](docs/mvp-e2e.md)
+
+## 🎬 دمو در یک دستور
+
+```bash
+pnpm install && cp .env.example .env && pnpm demo   # سپس http://localhost:3000/demo
+```
+
+ارسال بسته ← رندر کارت‌ها ← پیش‌نمایش و تأیید در Telegram ← انتشار در Instagram (Telegram و Meta شبیه‌سازی‌شده؛ بقیه کد واقعی است).
+
+![demo](docs/demo/2-published-instagram.png)
+
+## وضعیت
+
+| فاز                                                                  | وضعیت                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ۰ — پایه (monorepo، Docker، config، لاگ، CI)                         | ✅                                                                        |
+| ۱ — دریافت، اعتبارسنجی، نسخه‌بندی، حفظ متن                           | ✅                                                                        |
+| ۲ — صف، رندر Playwright، استوری/مربع، RTL، قوانین اندازه، ذخیره‌سازی | ✅                                                                        |
+| ۳ — Telegram، تأیید، Meta، انتشار idempotent، خطاها                  | ✅ با mock · ⏳ تست با حساب واقعی Meta و ربات واقعی (تصمیم‌های باز ۲ و ۳) |
 
 ## پیش‌نیازها
 
@@ -34,6 +53,17 @@ pnpm lint
 | `services/render`       | قالب‌های HTML/CSS و رندر Playwright         |
 | `infra/`                | Docker و CI                                 |
 | `assets/`               | فونت‌ها و قالب‌ها                           |
+
+## زنجیره MVP
+
+```
+newsroom ──HMAC──▶ POST /packages ─▶ [content] ─▶ [render ×format] ─▶ [notify: preview] ─▶ Telegram
+                    (validate, version,                                         │ ✅ approve (webhook)
+                     approval hash)                                             ▼
+                                         Instagram ◀── [publish] ◀── approved ◀─┘
+```
+
+وضعیت نسخه: `validated → rendering → rendered → pending_review → approved → publishing → published` (+ `held`، `rejected`، `failed`، `superseded`).
 
 ## اجرای محلی
 
