@@ -5,3 +5,4 @@ export * from './hash';
 export * from './content-guard';
 export * from './signature';
 export * from './status';
+export * from './caption';

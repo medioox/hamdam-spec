@@ -31,6 +31,7 @@ model Page {
   createdAt      DateTime         @default(now()) @map("created_at")
   country        Country          @relation(fields: [countryId], references: [id])
   packages       ContentPackage[]
+  socialAccounts SocialAccount[]
 
   @@map("pages")
 }
@@ -67,23 +68,26 @@ model ContentPackage {
 
 /// Immutable snapshot of a package's content. Never updated except `status`.
 model PackageVersion {
-  id           String          @id @default(cuid())
-  packageId    String          @map("package_id")
+  id           String            @id @default(cuid())
+  packageId    String            @map("package_id")
   version      Int
   status       String // see contracts/state-machine
-  contentHash  String          @map("content_hash") // sha256 of canonical approved text
+  contentHash  String            @map("content_hash") // sha256 of canonical approved text
   payload      Json // full validated payload as received (text is never modified)
-  publishedAt  DateTime        @map("published_at")
-  newsSourceId String?         @map("news_source_id")
-  createdAt    DateTime        @default(now()) @map("created_at")
-  updatedAt    DateTime        @updatedAt @map("updated_at")
-  package      ContentPackage  @relation("PackageVersions", fields: [packageId], references: [id])
-  currentOf    ContentPackage? @relation("CurrentVersion")
-  newsSource   NewsSource?     @relation(fields: [newsSourceId], references: [id])
+  publishedAt  DateTime          @map("published_at")
+  newsSourceId String?           @map("news_source_id")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  package      ContentPackage    @relation("PackageVersions", fields: [packageId], references: [id])
+  currentOf    ContentPackage?   @relation("CurrentVersion")
+  newsSource   NewsSource?       @relation(fields: [newsSourceId], references: [id])
   cards        ContentCard[]
   approvals    Approval[]
   jobs         Job[]
   assets       Asset[]
+  telegram     TelegramMessage[]
+  reviews      ReviewAction[]
+  publications Publication[]
 
   @@unique([packageId, version])
   @@unique([packageId, contentHash])
@@ -173,4 +177,97 @@ model Asset {
 
   @@unique([versionId, kind, format, index])
   @@map("assets")
+}
+
+// ───────────── Parts 3.1–3.2: Telegram preview & review ─────────────
+
+model TelegramMessage {
+  id         String         @id @default(cuid())
+  versionId  String         @map("version_id")
+  kind       String // preview_feed | preview_story | review | alert_published | alert_failed ...
+  chatId     String         @map("chat_id")
+  messageIds Int[]          @map("message_ids")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  version    PackageVersion @relation(fields: [versionId], references: [id])
+
+  @@unique([versionId, kind])
+  @@map("telegram_messages")
+}
+
+model ReviewAction {
+  id             String         @id @default(cuid())
+  versionId      String         @map("version_id")
+  action         String // approve | reject | hold | comment
+  telegramUserId String         @map("telegram_user_id")
+  username       String?
+  note           String?
+  accepted       Boolean // false when the click did not change state (e.g. double click)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  version        PackageVersion @relation(fields: [versionId], references: [id])
+
+  @@index([versionId])
+  @@map("review_actions")
+}
+
+// ───────────── Parts 3.3–3.5: Meta accounts & publishing ─────────────
+
+model SocialAccount {
+  id             String        @id @default(cuid())
+  pageId         String        @map("page_id")
+  platform       String        @default("instagram")
+  igUserId       String        @map("ig_user_id")
+  username       String?
+  accessTokenEnc String        @map("access_token_enc") // AES-256-GCM, never returned by the API
+  scopes         String[]
+  status         String        @default("active") // active | token_invalid | disabled
+  lastCheckedAt  DateTime?     @map("last_checked_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  page           Page          @relation(fields: [pageId], references: [id])
+  publications   Publication[]
+
+  @@unique([pageId, platform, igUserId])
+  @@map("social_accounts")
+}
+
+/// One publication of a version to one account. `creation_id` is stored before publish is called (ADR-003).
+model Publication {
+  id                 String           @id @default(cuid())
+  versionId          String           @map("version_id")
+  socialAccountId    String           @map("social_account_id")
+  status             String // pending | containers_created | publish_requested | published | failed
+  childContainerIds  String[]         @map("child_container_ids")
+  creationId         String?          @map("creation_id")
+  publishRequestedAt DateTime?        @map("publish_requested_at")
+  postId             String?          @map("post_id")
+  permalink          String?
+  publishedAt        DateTime?        @map("published_at")
+  captionHash        String?          @map("caption_hash")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+  version            PackageVersion   @relation(fields: [versionId], references: [id])
+  socialAccount      SocialAccount    @relation(fields: [socialAccountId], references: [id])
+  attempts           PublishAttempt[]
+
+  @@unique([versionId, socialAccountId])
+  @@map("publications")
+}
+
+model PublishAttempt {
+  id            String      @id @default(cuid())
+  publicationId String      @map("publication_id")
+  jobAttempt    Int         @map("job_attempt")
+  step          String // container | carousel | status | publish | reconcile | media
+  outcome       String // ok | transient_error | permanent_error
+  httpStatus    Int?        @map("http_status")
+  errorCode     Int?        @map("error_code")
+  errorSubcode  Int?        @map("error_subcode")
+  message       String?
+  response      Json? // sanitized, never contains tokens
+  durationMs    Int         @map("duration_ms")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  publication   Publication @relation(fields: [publicationId], references: [id])
+
+  @@index([publicationId])
+  @@map("publish_attempts")
 }

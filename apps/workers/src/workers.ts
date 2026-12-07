@@ -5,10 +5,14 @@ import { QueueName, StepJobData } from '@hamdam/queue';
 import type { Processor, WorkerContext } from './context';
 import { contentProcessor } from './processors/content';
 import { renderProcessor } from './processors/render';
+import { notifyProcessor } from './processors/notify';
+import { publishProcessor } from './processors/publish';
 
 export const PROCESSORS: Partial<Record<QueueName, Processor>> = {
   content: contentProcessor,
   render: renderProcessor,
+  notify: notifyProcessor,
+  publish: publishProcessor,
 };
 
 /** One BullMQ Worker per queue. `only` restricts to a subset (WORKER_QUEUES) for scaling out. */

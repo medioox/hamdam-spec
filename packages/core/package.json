@@ -12,6 +12,9 @@
     "@hamdam/contracts": "workspace:*",
     "@hamdam/db": "workspace:*",
     "@hamdam/logger": "workspace:*",
-    "@hamdam/queue": "workspace:*"
+    "@hamdam/queue": "workspace:*",
+    "@hamdam/integrations": "workspace:*",
+    "@hamdam/config": "workspace:*",
+    "ioredis": "^5.11.1"
   }
 }

@@ -2,8 +2,13 @@ import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { loadConfig } from '@hamdam/config';
-import { ContentIntegrity, JobRunner } from '@hamdam/core';
-import { LocalStorage } from '@hamdam/integrations';
+import { ContentIntegrity, JobRunner, ReviewService, SocialAccountsService } from '@hamdam/core';
+import {
+  LocalStorage,
+  MockMetaClient,
+  MockTelegramClient,
+  TokenCipher,
+} from '@hamdam/integrations';
 import { createLogger } from '@hamdam/logger';
 import { createQueues, createRedis, QueueName, Queues } from '@hamdam/queue';
 import { Renderer } from '@hamdam/render';
@@ -22,11 +27,32 @@ export function createHarness(overrides: Partial<WorkerContext> = {}) {
   const redis = createRedis(config.REDIS_URL);
   const queues: Queues = createQueues(redis);
   const renderer = new Renderer();
+  const runner = new JobRunner(prisma);
+  const log = createLogger('test', { level: 'silent' });
+  const telegram = new MockTelegramClient(redis);
+  const meta = new MockMetaClient(redis, config.PUBLIC_BASE_URL);
+  const accounts = new SocialAccountsService(
+    prisma,
+    meta,
+    new TokenCipher(config.TOKEN_ENCRYPTION_KEY),
+  );
+  const review = new ReviewService(
+    prisma,
+    telegram,
+    redis,
+    queues,
+    runner,
+    {
+      reviewChatId: config.TELEGRAM_REVIEW_CHAT_ID,
+      editorUserIds: config.TELEGRAM_EDITOR_USER_IDS,
+    },
+    log,
+  );
   const ctx: WorkerContext = {
     config,
     db: prisma,
     queues,
-    runner: new JobRunner(prisma),
+    runner,
     integrity: new ContentIntegrity(prisma),
     storage: new LocalStorage(
       mkdtempSync(path.join(tmpdir(), 'hamdam-st-')),
@@ -35,12 +61,16 @@ export function createHarness(overrides: Partial<WorkerContext> = {}) {
     ),
     renderer,
     loadImage: async () => samplePhoto,
-    log: createLogger('test', { level: 'silent' }),
+    log,
+    telegram,
+    meta,
+    accounts,
+    review,
     ...overrides,
   };
 
   /** Process queued jobs until all queues are empty. Returns errors by job key. */
-  async function drain(max = 100): Promise<Record<string, Error>> {
+  async function drain(max = 100, final = false): Promise<Record<string, Error>> {
     const errors: Record<string, Error> = {};
     for (let i = 0; i < max; i++) {
       let progressed = false;
@@ -50,7 +80,7 @@ export function createHarness(overrides: Partial<WorkerContext> = {}) {
           await job.remove();
           progressed = true;
           try {
-            await PROCESSORS[name]!(ctx, job.data, { final: false });
+            await PROCESSORS[name]!(ctx, job.data, { final });
             delete errors[job.data.key];
           } catch (e) {
             errors[job.data.key] = e as Error;
@@ -65,6 +95,9 @@ export function createHarness(overrides: Partial<WorkerContext> = {}) {
   return {
     ctx,
     drain,
+    redis,
+    telegram,
+    meta,
     async reset() {
       await redis.flushdb();
     },

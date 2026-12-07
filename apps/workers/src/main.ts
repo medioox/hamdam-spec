@@ -1,7 +1,13 @@
 import { loadConfigOrExit } from '@hamdam/config';
-import { ContentIntegrity, JobRunner } from '@hamdam/core';
+import { ContentIntegrity, JobRunner, ReviewService, SocialAccountsService } from '@hamdam/core';
 import { createPrismaClient } from '@hamdam/db';
-import { createStorage, fetchImageAsDataUrl } from '@hamdam/integrations';
+import {
+  createMeta,
+  createStorage,
+  createTelegram,
+  fetchImageAsDataUrl,
+  TokenCipher,
+} from '@hamdam/integrations';
 import { createLogger } from '@hamdam/logger';
 import { closeQueues, createQueues, createRedis } from '@hamdam/queue';
 import { Renderer } from '@hamdam/render';
@@ -15,16 +21,34 @@ async function main() {
   const redis = createRedis(config.REDIS_URL);
   const queues = createQueues(redis);
   const renderer = new Renderer();
+  const runner = new JobRunner(db);
+  const telegram = createTelegram(config, redis);
+  const meta = createMeta(config, redis);
   const ctx: WorkerContext = {
     config,
     db,
     queues,
-    runner: new JobRunner(db),
+    runner,
     integrity: new ContentIntegrity(db),
     storage: createStorage(config),
     renderer,
     loadImage: (url) => fetchImageAsDataUrl(url),
     log,
+    telegram,
+    meta,
+    accounts: new SocialAccountsService(db, meta, new TokenCipher(config.TOKEN_ENCRYPTION_KEY)),
+    review: new ReviewService(
+      db,
+      telegram,
+      redis,
+      queues,
+      runner,
+      {
+        reviewChatId: config.TELEGRAM_REVIEW_CHAT_ID,
+        editorUserIds: config.TELEGRAM_EDITOR_USER_IDS,
+      },
+      log,
+    ),
   };
   const workers = startWorkers(ctx, createRedis(config.REDIS_URL), config.WORKER_QUEUES);
   log.info({ queues: workers.map((w) => w.name) }, 'workers started');

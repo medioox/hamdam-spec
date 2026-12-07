@@ -29,7 +29,7 @@ describe('signed downloads (Part 2.6)', () => {
     const u = new URL(await storage.signedUrl('packages/t/v1/x.png', 60));
     await request(app.getHttpServer()).get(u.pathname).expect(403);
     await request(app.getHttpServer())
-      .get(u.pathname + u.search.replace(/sig=./, 'sig=0'))
+      .get(u.pathname + u.search.replace(/sig=[0-9a-f]+/, 'sig=' + 'ab'.repeat(32)))
       .expect(403);
   });
 });

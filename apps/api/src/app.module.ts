@@ -5,6 +5,8 @@ import { AllExceptionsFilter } from './common/all-exceptions.filter';
 import { RequestIdMiddleware } from './common/request-id.middleware';
 import { HealthController } from './health/health.controller';
 import { FilesController } from './files/files.controller';
+import { TelegramController } from './telegram/telegram.controller';
+import { SocialAccountsController } from './social-accounts/social-accounts.controller';
 import { InfraModule } from './infra.module';
 import { DomainErrorFilter } from './common/domain-error.filter';
 import { PackagesModule } from './packages/packages.module';
@@ -15,7 +17,12 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       imports: [InfraModule.forRoot(config), PackagesModule],
-      controllers: [HealthController, FilesController],
+      controllers: [
+        HealthController,
+        FilesController,
+        TelegramController,
+        SocialAccountsController,
+      ],
       providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
         { provide: APP_FILTER, useClass: DomainErrorFilter },

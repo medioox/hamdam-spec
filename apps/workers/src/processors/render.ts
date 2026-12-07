@@ -1,5 +1,5 @@
 import { ContentMismatchError, textHash, VERSION_STATUS } from '@hamdam/contracts';
-import { PermanentError, transition } from '@hamdam/core';
+import { enqueueStep, PermanentError, transition } from '@hamdam/core';
 import { jobKey } from '@hamdam/queue';
 import { FormatName, formatsFor, planOutputs, RenderError } from '@hamdam/render';
 import type { Processor, WorkerContext } from '../context';
@@ -24,7 +24,7 @@ export const renderProcessor: Processor = async (ctx, data, attempt) => {
     });
   } catch (e) {
     if (e instanceof PermanentError || e instanceof ContentMismatchError || attempt.final) {
-      await transition(ctx.db, data.versionId, 'failed', {
+      const changed = await transition(ctx.db, data.versionId, 'failed', {
         from: ['rendering'],
         data: {
           step: 'render',
@@ -33,6 +33,7 @@ export const renderProcessor: Processor = async (ctx, data, attempt) => {
           message: (e as Error).message,
         },
       });
+      if (changed) await enqueueStep(ctx.queues, ctx.runner, data.versionId, 'notify', 'failed');
     }
     throw e;
   }
@@ -112,5 +113,7 @@ async function fanIn(ctx: WorkerContext, versionId: string) {
   }
 }
 
-/** Phase 3 hook: preview to Telegram. */
-export async function onRendered(_ctx: WorkerContext, _versionId: string): Promise<void> {}
+/** Part 3.1: preview to Telegram for review. */
+export async function onRendered(ctx: WorkerContext, versionId: string): Promise<void> {
+  await enqueueStep(ctx.queues, ctx.runner, versionId, 'notify', 'preview');
+}

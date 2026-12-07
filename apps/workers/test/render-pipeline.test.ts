@@ -30,7 +30,7 @@ describe('render pipeline (Phase 2, integration)', () => {
       where: { id: r.versionId },
       include: { assets: true },
     });
-    expect(v.status).toBe('rendered');
+    expect(v.status).toBe('pending_review'); // rendered → preview sent (Phase 3)
     expect(v.assets.map((a) => `${a.kind}:${a.format}:${a.width}x${a.height}`).sort()).toEqual([
       'cover:portrait:1080x1350',
       'single:story:1080x1920',
@@ -104,7 +104,7 @@ describe('render pipeline (Phase 2, integration)', () => {
     expect(rerenders).toBe(short.cards.length - 1); // only missing cards, story untouched
     expect(
       (await prisma.packageVersion.findUniqueOrThrow({ where: { id: r.versionId } })).status,
-    ).toBe('rendered');
+    ).toBe('pending_review');
   });
 
   it('stops with CONTENT_MISMATCH when a template alters one character (Part 1.5)', async () => {

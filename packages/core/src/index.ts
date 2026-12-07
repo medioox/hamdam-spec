@@ -5,3 +5,6 @@ export * from './content-integrity';
 export * from './job-runner';
 export * from './state';
 export * from './enqueue';
+export * from './review-text';
+export * from './social-accounts.service';
+export * from './review.service';
